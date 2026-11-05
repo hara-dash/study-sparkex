@@ -1,3 +1,4 @@
+import { SparkPrepEngine } from "@/components/SparkPrepEngine";
 import { useText } from "@/lib/app-config";
 import { CustomCards } from "@/components/CustomCards";
 import { useMemo, useState } from "react";
@@ -35,6 +36,7 @@ function useSyllabusData(userId: string | undefined, exam: ExamKey) {
 }
 
 export function ExamHub() {
+  const [viewMode, setViewMode] = useState<"practice" | "syllabus">("practice");
   const title = useText("hub.title", "Exam Hub");
   const subtitle = useText("hub.sub", "Rate every chapter, spot weak ones, shape your own syllabus.");
   const confirmAction = useConfirmAction();
@@ -142,7 +144,35 @@ export function ExamHub() {
         </div>
       </div>
 
-      <CustomCards place="hub" />
+      {/* Main Mode Toggle: Practice Mocks vs Syllabus Tracker */}
+      <div className="flex gap-2 p-1 rounded-2xl bg-card w-fit shadow-sm">
+        <button
+          onClick={() => setViewMode("practice")}
+          className={`rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+            viewMode === "practice"
+              ? "bg-brand text-brand-foreground shadow"
+              : "text-ink/60 hover:text-ink"
+          }`}
+        >
+          ⚡ Practice Mocks, PYQs & Analytics
+        </button>
+        <button
+          onClick={() => setViewMode("syllabus")}
+          className={`rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+            viewMode === "syllabus"
+              ? "bg-brand text-brand-foreground shadow"
+              : "text-ink/60 hover:text-ink"
+          }`}
+        >
+          📖 Syllabus Checklist
+        </button>
+      </div>
+
+      {viewMode === "practice" ? (
+        <SparkPrepEngine exam={exam} onSyllabusView={() => setViewMode("syllabus")} />
+      ) : (
+        <>
+          <CustomCards place="hub" />
       <div className="flex flex-wrap gap-3 text-xs font-bold"><span className="text-muted-foreground">Not started · {summary.notStarted}</span><span className="text-destructive">Weak · {summary.weak.length}</span><span className="text-brand">Strong · {summary.strong}</span></div>
       <RevisionCards userId={user?.id} exam={exam} />
 
@@ -244,6 +274,8 @@ export function ExamHub() {
             );
           })}
         </div>
+      )}
+        </>
       )}
     </section>
   );
